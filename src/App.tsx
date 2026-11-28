@@ -52,6 +52,7 @@ function matchesExpiryFilter(item: LicenseItem, filter: ExpiryFilterKey): boolea
 export default function App() {
   const [licenses, setLicenses] = useState<LicenseItem[]>(INITIAL_LICENSES);
   const [bannerDismissed, setBannerDismissed] = useState(false);
+  const [hasInteracted, setHasInteracted] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [filters, setFilters] = useState<ActiveFilters>({
     camera: null,
@@ -297,12 +298,16 @@ export default function App() {
       />
 
       <main
+        onClickCapture={() => {
+          if (!hasInteracted) setHasInteracted(true);
+        }}
         className={`w-full flex-1 px-[16px] pb-[16px] flex flex-col gap-[20px] ${
           showBanner ? 'pt-[16px]' : 'pt-[20px]'
         }`}
       >
         {showBanner && (
           <InactiveBanner
+            showHotspot={!hasInteracted}
             onShowUnused={handleShowUnusedFromBanner}
             onDismiss={() => setBannerDismissed(true)}
           />
