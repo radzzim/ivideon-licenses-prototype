@@ -52,7 +52,7 @@ function matchesExpiryFilter(item: LicenseItem, filter: ExpiryFilterKey): boolea
 export default function App() {
   const [licenses, setLicenses] = useState<LicenseItem[]>(INITIAL_LICENSES);
   const [bannerDismissed, setBannerDismissed] = useState(false);
-  const [hasInteracted, setHasInteracted] = useState(false);
+  const [showHotspots, setShowHotspots] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [filters, setFilters] = useState<ActiveFilters>({
     camera: null,
@@ -289,7 +289,12 @@ export default function App() {
   const showBanner = unusedCount > 0 && !bannerDismissed;
 
   return (
-    <div className="min-h-screen w-full bg-[var(--color-bg-page)] flex flex-col">
+    <div
+      onClickCapture={() => {
+        if (showHotspots) setShowHotspots(false);
+      }}
+      className="min-h-screen w-full bg-[var(--color-bg-page)] flex flex-col"
+    >
       <Header
         onAccountClick={() => showToast('Аккаунт: account@mail.com')}
         onHelpClick={() =>
@@ -298,16 +303,13 @@ export default function App() {
       />
 
       <main
-        onClickCapture={() => {
-          if (!hasInteracted) setHasInteracted(true);
-        }}
         className={`w-full flex-1 px-[16px] pb-[16px] flex flex-col gap-[20px] ${
           showBanner ? 'pt-[16px]' : 'pt-[20px]'
         }`}
       >
         {showBanner && (
           <InactiveBanner
-            showHotspot={!hasInteracted}
+            showHotspots={showHotspots}
             onShowUnused={handleShowUnusedFromBanner}
             onDismiss={() => setBannerDismissed(true)}
           />
@@ -333,6 +335,7 @@ export default function App() {
             licenses={filteredLicenses}
             cameraLicenseCounts={cameraLicenseCounts}
             hasActiveFilters={hasActiveFilters}
+            showHotspots={showHotspots}
             activePopover={tablePopover}
             onActivePopoverChange={handleTablePopoverChange}
             onResetFilters={handleResetFilters}

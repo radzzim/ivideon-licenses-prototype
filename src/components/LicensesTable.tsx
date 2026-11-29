@@ -6,6 +6,7 @@ import {
   LicenseItem,
 } from '../data/licenses';
 import { CameraInfoPopover } from './CameraInfoPopover';
+import { HotspotIndicator } from './HotspotIndicator';
 import { CheckSmallIcon, CopyIcon, TooltipCaretDown } from './Icons';
 
 export type TablePopoverState =
@@ -17,6 +18,7 @@ interface LicensesTableProps {
   licenses: LicenseItem[];
   cameraLicenseCounts: Record<string, number>;
   hasActiveFilters: boolean;
+  showHotspots: boolean;
   activePopover: TablePopoverState;
   onActivePopoverChange: (popover: TablePopoverState) => void;
   onResetFilters: () => void;
@@ -34,6 +36,7 @@ export const LicensesTable: React.FC<LicensesTableProps> = ({
   licenses,
   cameraLicenseCounts,
   hasActiveFilters,
+  showHotspots,
   activePopover,
   onActivePopoverChange,
   onResetFilters,
@@ -311,53 +314,67 @@ export const LicensesTable: React.FC<LicensesTableProps> = ({
                     }`}
                   >
                     {/* 1. Лицензионный код + copy_xs centered on 18px first text line */}
-                    <div className="w-[155px] shrink-0 h-[18px] flex items-center gap-[8px]">
+                    <div className="w-[155px] shrink-0 h-[18px] flex items-center gap-[8px] overflow-visible">
                       <span className="text-[14px] font-medium leading-[18px] text-[var(--color-text-dark)] whitespace-nowrap">
                         {item.code}
                       </span>
 
-                      <div
-                        className={`relative shrink-0 -my-[3px] flex items-center transition-opacity duration-150 ${
-                          isRowActive || isCopied
-                            ? 'opacity-100 pointer-events-auto'
-                            : 'opacity-0 pointer-events-none'
-                        }`}
-                        onMouseEnter={() => setCopyTooltipRowId(item.id)}
-                        onMouseLeave={() =>
-                          setCopyTooltipRowId((prev) => (prev === item.id ? null : prev))
-                        }
-                      >
-                        <button
-                          type="button"
-                          onClick={() => handleCopy(item)}
-                          aria-label={`Копировать код ${item.code}`}
-                          className={`w-[24px] h-[24px] p-0 border-0 bg-transparent flex items-center justify-center rounded cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-blue-accent)]/40 ${
-                            isCopied
-                              ? 'text-[var(--color-blue-accent)]'
-                              : 'text-[var(--color-gray-90)] hover:text-[var(--color-text-dark)]'
+                      <div className="relative shrink-0 -my-[3px] w-[24px] h-[24px] flex items-center justify-start overflow-visible">
+                        <div
+                          className={`relative flex items-center transition-opacity duration-150 overflow-visible ${
+                            isRowActive || isCopied
+                              ? 'opacity-100 pointer-events-auto'
+                              : 'opacity-0 pointer-events-none'
                           }`}
+                          onMouseEnter={() => setCopyTooltipRowId(item.id)}
+                          onMouseLeave={() =>
+                            setCopyTooltipRowId((prev) => (prev === item.id ? null : prev))
+                          }
                         >
-                          {isCopied ? (
-                            <CheckSmallIcon className="w-[18px] h-[18px]" />
-                          ) : (
-                            <CopyIcon className="w-[24px] h-[24px]" />
-                          )}
-                        </button>
-
-                        {/* Tooltip "Копировать" — inherits Block A style */}
-                        {(copyTooltipRowId === item.id || isCopied) && (
-                          <div
-                            role="tooltip"
-                            className="animate-popup-up pointer-events-none absolute bottom-[calc(100%+6px)] left-1/2 -translate-x-1/2 z-40 flex flex-col items-center"
+                          <button
+                            type="button"
+                            onClick={() => handleCopy(item)}
+                            aria-label={`Копировать код ${item.code}`}
+                            className={`h-[24px] py-0 pl-0 border-0 bg-transparent flex items-center justify-center rounded cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-blue-accent)]/40 ${
+                              item.code === 'LKJH-GFDS-APOI' && showHotspots
+                                ? 'w-[50px] pr-[26px] -mr-[26px]'
+                                : 'w-[24px] pr-0'
+                            } ${
+                              isCopied
+                                ? 'text-[var(--color-blue-accent)]'
+                                : 'text-[var(--color-gray-90)] hover:text-[var(--color-text-dark)]'
+                            }`}
                           >
+                            {isCopied ? (
+                              <CheckSmallIcon className="w-[18px] h-[18px] shrink-0" />
+                            ) : (
+                              <CopyIcon className="w-[24px] h-[24px] shrink-0" />
+                            )}
+                          </button>
+
+                          {/* Tooltip "Копировать" — centered over the 24x24 copy icon */}
+                          {(copyTooltipRowId === item.id || isCopied) && (
                             <div
-                              className="bg-white rounded-[12px] px-[12px] py-[7px] text-[12px] font-normal leading-none text-[var(--color-text-dark)] whitespace-nowrap"
-                              style={{ boxShadow: 'var(--shadow-popup)' }}
+                              role="tooltip"
+                              className="animate-popup-up pointer-events-none absolute bottom-[calc(100%+6px)] left-[12px] -translate-x-1/2 z-40 flex flex-col items-center"
                             >
-                              {isCopied ? 'Скопировано' : 'Копировать'}
+                              <div
+                                className="bg-white rounded-[12px] px-[12px] py-[7px] text-[12px] font-normal leading-none text-[var(--color-text-dark)] whitespace-nowrap"
+                                style={{ boxShadow: 'var(--shadow-popup)' }}
+                              >
+                                {isCopied ? 'Скопировано' : 'Копировать'}
+                              </div>
+                              <TooltipCaretDown className="w-[12px] h-[6px] -mt-px" />
                             </div>
-                            <TooltipCaretDown className="w-[12px] h-[6px] -mt-px" />
-                          </div>
+                          )}
+                        </div>
+
+                        {/* Hotspot #3: row 2 (LKJH-GFDS-APOI) 14px right of copy icon */}
+                        {item.code === 'LKJH-GFDS-APOI' && (
+                          <HotspotIndicator
+                            visible={showHotspots}
+                            className="top-1/2 left-[calc(100%+14px)] -translate-x-1/2 -translate-y-1/2"
+                          />
                         )}
                       </div>
                     </div>
@@ -390,7 +407,7 @@ export const LicensesTable: React.FC<LicensesTableProps> = ({
                     {/* 4. Камера (Block B + status row table + Camera Info Popover) */}
                     <div
                       data-camera-cell
-                      className="w-[122px] shrink-0 relative flex flex-col gap-[4px] items-start"
+                      className="w-[122px] shrink-0 relative flex flex-col gap-[4px] items-start overflow-visible"
                     >
                       {item.camera ? (
                         <>
@@ -414,13 +431,31 @@ export const LicensesTable: React.FC<LicensesTableProps> = ({
                                 onActivePopoverChange(null);
                                 onFilterByCamera(item.camera!);
                               }}
-                              className={`p-0 border-0 border-b bg-transparent text-[14px] font-normal leading-[18px] whitespace-nowrap cursor-pointer transition-colors focus:outline-none ${
-                                isRowActive
-                                  ? 'text-[var(--color-text-dark)] border-dashed border-[var(--color-text-dark)]'
-                                  : 'text-[var(--color-text-light)] border-transparent'
+                              className={`group/lic relative border-0 bg-transparent text-[14px] font-normal leading-[18px] whitespace-nowrap cursor-pointer focus:outline-none overflow-visible ${
+                                item.code === 'FWMN-REQR-STUV' && showHotspots
+                                  ? 'py-0 pr-0 pl-[26px] -ml-[26px]'
+                                  : 'p-0'
                               }`}
                             >
-                              {formatLicenseCount(cameraCount)}
+                              <span className="relative inline-block overflow-visible">
+                                <span
+                                  className={`inline-block border-b border-dashed transition-colors duration-150 ease-in-out ${
+                                    isRowActive
+                                      ? 'text-[#31363F] border-[#31363F] group-hover/lic:text-[rgba(49,54,63,0.8)] group-hover/lic:border-[rgba(49,54,63,0.8)]'
+                                      : 'text-[var(--color-text-light)] border-transparent group-hover/lic:text-[rgba(49,54,63,0.8)] group-hover/lic:border-[rgba(49,54,63,0.8)]'
+                                  }`}
+                                >
+                                  {formatLicenseCount(cameraCount)}
+                                </span>
+
+                                {/* Hotspot #2: row 1 (FWMN-REQR-STUV) left of "2 лицензии" */}
+                                {item.code === 'FWMN-REQR-STUV' && (
+                                  <HotspotIndicator
+                                    visible={showHotspots}
+                                    className="top-1/2 -left-[16px] -translate-x-1/2 -translate-y-1/2"
+                                  />
+                                )}
+                              </span>
                             </button>
                           )}
 
@@ -441,21 +476,35 @@ export const LicensesTable: React.FC<LicensesTableProps> = ({
                         </>
                       ) : (
                         <>
-                          {isRowActive ? (
-                            <button
-                              type="button"
-                              onClick={(e) =>
-                                handleToggleCameraPicker(item.id, e.currentTarget)
-                              }
-                              className="p-0 border-0 bg-transparent text-[14px] font-normal leading-[18px] text-[var(--color-blue-accent)] hover:text-[var(--color-blue-hover)] transition-colors whitespace-nowrap cursor-pointer focus:outline-none focus-visible:underline"
-                            >
-                              Выбрать камеру
-                            </button>
-                          ) : (
-                            <span className="text-[14px] font-normal leading-[18px] text-[var(--color-text-light)]">
-                              —
-                            </span>
-                          )}
+                          <div className="relative inline-flex items-center h-[18px] overflow-visible">
+                            {isRowActive ? (
+                              <button
+                                type="button"
+                                onClick={(e) =>
+                                  handleToggleCameraPicker(item.id, e.currentTarget)
+                                }
+                                className={`border-0 bg-transparent text-[14px] font-normal leading-[18px] text-[var(--color-blue-accent)] hover:text-[var(--color-blue-hover)] transition-colors whitespace-nowrap cursor-pointer focus:outline-none focus-visible:underline ${
+                                  item.code === 'M1O3-P4Q6-S7U9' && showHotspots
+                                    ? 'py-0 pr-0 pl-[26px] -ml-[26px]'
+                                    : 'p-0'
+                                }`}
+                              >
+                                Выбрать камеру
+                              </button>
+                            ) : (
+                              <span className="text-[14px] font-normal leading-[18px] text-[var(--color-text-light)]">
+                                —
+                              </span>
+                            )}
+
+                            {/* Hotspot #4: row 5 (M1O3-P4Q6-S7U9) aligned on same vertical axis as row 1 hotspot (left: -16px) */}
+                            {item.code === 'M1O3-P4Q6-S7U9' && (
+                              <HotspotIndicator
+                                visible={showHotspots}
+                                className="top-1/2 -left-[16px] -translate-x-1/2 -translate-y-1/2"
+                              />
+                            )}
+                          </div>
 
                           {/* Camera Picker Popover — inherits Block A tooltip visual tokens */}
                           {cameraPickerOpen &&

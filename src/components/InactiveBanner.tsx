@@ -1,14 +1,15 @@
 import React from 'react';
+import { HotspotIndicator } from './HotspotIndicator';
 import { CloseCircleIcon } from './Icons';
 
 interface InactiveBannerProps {
-  showHotspot: boolean;
+  showHotspots: boolean;
   onShowUnused: () => void;
   onDismiss: () => void;
 }
 
 export const InactiveBanner: React.FC<InactiveBannerProps> = ({
-  showHotspot,
+  showHotspots,
   onShowUnused,
   onDismiss,
 }) => {
@@ -42,18 +43,7 @@ export const InactiveBanner: React.FC<InactiveBannerProps> = ({
           className="relative inline-flex items-center self-start p-0 border-0 bg-transparent text-[14px] font-medium leading-[1.2] text-[var(--color-blue-accent)] hover:text-[var(--color-blue-hover)] transition-colors cursor-pointer focus:outline-none focus-visible:underline overflow-visible"
         >
           <span>Показать неиспользуемые коды</span>
-
-          {/* Pulsing hotspot indicator centered over CTA link */}
-          <span
-            aria-hidden="true"
-            className={`pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10 w-[68px] h-[68px] transition-opacity duration-[250ms] ease-out ${
-              showHotspot ? 'opacity-100' : 'opacity-0'
-            }`}
-          >
-            <span className="hotspot-ring" />
-            <span className="hotspot-ring hotspot-ring-delayed" />
-            <span className="hotspot-dot" />
-          </span>
+          <HotspotIndicator visible={showHotspots} />
         </button>
       </div>
 
